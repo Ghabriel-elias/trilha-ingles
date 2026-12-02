@@ -61,28 +61,6 @@ trail.forEach((l, i) =>
 );
 writeFileSync(join(out, "Aulas.csv"), csv(lessonRows));
 
-writeFileSync(
-  join(out, "Anotações.csv"),
-  csv([
-    ["Título", "Data", "Aula", "Módulo", "Nota", "Link"],
-    ["Exemplo: o que aprendi hoje", "2026-01-05", "NÍVEL 0 - AULA 1", "ABC Fluent · Nível 0", "Hello = olá. Hi é mais informal.", ""],
-  ]),
-);
-writeFileSync(
-  join(out, "Vocabulário.csv"),
-  csv([
-    ["Palavra", "Tradução", "Exemplo", "Aula", "Data", "Revisada"],
-    ["Exemplo: although", "embora", "Although it was late, we kept studying.", "Nível B1", "2026-01-05", "No"],
-  ]),
-);
-writeFileSync(
-  join(out, "Diário de estudos.csv"),
-  csv([
-    ["Dia", "Data", "Minutos", "O que estudei", "Dificuldades", "Humor"],
-    ["Dia 1", "2026-01-05", "30", "Nível 0, aulas 1 e 2", "Pronúncia do TH", "Animado"],
-  ]),
-);
-
 const goals = [
   ["Mês 1", "ABC Fluent Nível 0 e 1: sons, palavras do dia a dia e as primeiras frases."],
   ["Mês 2", "Inglês Unlocked A1: apresentar-se, rotina, perguntas e respostas simples."],
@@ -96,26 +74,23 @@ writeFileSync(
   join(out, "Trilha de Inglês · 6 meses.md"),
   `# Trilha de Inglês · 6 meses
 
-Do zero ao B2 com aulas gratuitas do YouTube. Use este Notion junto com o site da trilha para anotar, guardar vocabulário e registrar seus estudos.
+Do zero ao B2 com aulas gratuitas do YouTube. Este é o seu caderno: anote cada aula do seu jeito.
 
 Site da trilha: https://ghabriel-elias.github.io/trilha-ingles/
 
 ## Como usar
-1. **Aulas**: as ${trail.length} aulas da trilha, na ordem, com link do vídeo, mês e dia do plano. Marque "Concluída" e escreva suas anotações.
-2. **Anotações**: suas notas por aula. Para trazer as notas que você escreveu no site: no site, aba Anotações → "Exportar para o Notion", depois aqui na tabela ⋯ → Mesclar com CSV.
-3. **Vocabulário**: palavras novas com tradução e exemplo. Mesmo esquema: exporte do site e use Mesclar com CSV.
-4. **Diário de estudos**: um registro rápido por dia (minutos, o que estudou, dificuldades).
-
-Dica: depois de importar, mude o tipo das colunas "Concluída" e "Revisada" para Caixa de seleção, e "Data" para Data.
+1. Abra a tabela **Aulas**: são as ${trail.length} aulas da trilha, na ordem, com o link do vídeo, o módulo e o mês e dia do plano.
+2. Agrupe por **Módulo** (menu da visualização → Agrupar → Módulo) para ver a trilha separada por curso.
+3. Clique no título de uma aula para abrir a página dela e escrever suas anotações ali dentro. Para notas curtas, use a coluna **Minhas anotações**.
+4. Marque **Concluída** quando terminar. Dica: mude o tipo dessa coluna para Caixa de seleção.
 
 ## Plano de 6 meses
 ${goals.map(([m, g]) => `- **${m}**: ${g}`).join("\n")}
 
 ## Rotina de cada dia (cerca de 30 a 45 minutos)
 - Assista às aulas do dia no site (uns 20 minutos).
-- Anote 5 palavras novas no Vocabulário e repita em voz alta.
-- Escreva uma linha no Diário de estudos.
-- Domingo: revise o vocabulário da semana e descanse.
+- Anote as palavras e regras novas na página da aula e repita em voz alta.
+- Domingo: releia as anotações da semana e descanse.
 
 ## Materiais
 - Exercícios de gramática: https://learnenglish.britishcouncil.org/grammar
@@ -179,7 +154,7 @@ function zip(files) {
   return Buffer.concat([...locals, centralBuf, end]);
 }
 
-const names = ["Trilha de Inglês · 6 meses.md", "Aulas.csv", "Anotações.csv", "Vocabulário.csv", "Diário de estudos.csv"];
+const names = ["Trilha de Inglês · 6 meses.md", "Aulas.csv"];
 mkdirSync(join(root, "public"), { recursive: true });
 writeFileSync(
   join(root, "public", "trilha-ingles-notion.zip"),

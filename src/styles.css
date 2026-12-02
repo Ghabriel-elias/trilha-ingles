@@ -562,3 +562,11 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 @media (max-width: 640px) {
   .notion-btn { display: none; }
 }
+
+/* Login + sync */
+.field { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.form-error { margin: 0; color: var(--late); font-weight: 600; font-size: 0.9rem; }
+.sync { color: var(--muted); }
+.sync-saved { color: var(--ok); }
+.sync-offline { color: var(--late); }
+.notes-card { gap: 10px; }

@@ -1,16 +1,16 @@
 import { useState } from "react";
 
 interface Props {
-  existing: string[];
-  onPick: (name: string) => void;
-  onCreate: (name: string) => void;
-  onClose?: () => void;
+  busy: boolean;
+  error: string | null;
+  cloud: boolean;
+  onSubmit: (name: string, password: string) => void;
 }
 
-export function NameModal({ existing, onPick, onCreate, onClose }: Props) {
+export function LoginModal({ busy, error, cloud, onSubmit }: Props) {
   const [name, setName] = useState("");
-  const clean = name.trim();
-  const taken = existing.some((n) => n.toLowerCase() === clean.toLowerCase());
+  const [password, setPassword] = useState("");
+  const ready = name.trim().length > 0 && password.length >= 4;
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -18,45 +18,36 @@ export function NameModal({ existing, onPick, onCreate, onClose }: Props) {
         className="modal"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!clean) return;
-          if (taken) onPick(existing.find((n) => n.toLowerCase() === clean.toLowerCase())!);
-          else onCreate(clean);
+          if (ready && !busy) onSubmit(name, password);
         }}
       >
         <p className="eyebrow">Trilha de Inglês · 6 meses</p>
-        <h2 id="modal-title">Como você se chama?</h2>
+        <h2 id="modal-title">Entrar</h2>
         <p className="muted">
-          Seu progresso fica salvo neste navegador com o seu nome. Cada pessoa tem a própria trilha.
+          {cloud
+            ? "No primeiro acesso sua conta é criada. Depois use o mesmo nome e senha no celular ou no computador para continuar de onde parou."
+            : "Seu progresso fica salvo neste navegador."}
         </p>
-        <input
-          id="profile-name"
-          autoFocus
-          maxLength={30}
-          placeholder="Seu nome"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button className="btn primary" type="submit" disabled={!clean}>
-          {taken ? `Continuar como ${clean}` : "Começar a trilha"}
+        <label className="field">
+          <span>Nome</span>
+          <input id="login-name" autoFocus autoComplete="username" maxLength={30} placeholder="Seu nome" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Senha</span>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Mínimo 4 caracteres"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        {error && <p className="form-error">{error}</p>}
+        <button className="btn primary" type="submit" disabled={!ready || busy}>
+          {busy ? "Entrando…" : "Entrar"}
         </button>
-
-        {existing.length > 0 && (
-          <div className="profiles">
-            <p className="label">Ou continue como</p>
-            <div className="chips">
-              {existing.map((n) => (
-                <button type="button" key={n} className="chip" onClick={() => onPick(n)}>
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {onClose && (
-          <button type="button" className="btn ghost" onClick={onClose}>
-            Cancelar
-          </button>
-        )}
+        <p className="muted small">Não use uma senha que você usa em outros lugares.</p>
       </form>
     </div>
   );

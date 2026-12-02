@@ -5,18 +5,33 @@ interface Item {
   who: string;
   text: string;
   when: string;
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; download?: boolean }[];
 }
 
 interface Section {
   key: string;
   title: string;
   text: string;
-  icon: "pencil" | "ear" | "cards" | "chat" | "badge" | "gauge";
+  icon: "notion" | "pencil" | "ear" | "cards" | "chat" | "badge" | "gauge";
   items: Item[];
 }
 
 const SECTIONS: Section[] = [
+  {
+    key: "notion",
+    title: "Modelo do Notion",
+    text: "Todos os módulos e aulas da trilha num Notion seu, para anotar do seu jeito.",
+    icon: "notion",
+    items: [
+      {
+        title: "Trilha completa no Notion",
+        who: "Modelo para importar",
+        text: "Página com o plano de 6 meses e a tabela com as 258 aulas, links, módulo e mês. No Notion: Importar → Markdown e CSV → escolha o arquivo .zip.",
+        when: "uma vez só",
+        links: [{ label: "Baixar modelo (.zip)", href: `${import.meta.env.BASE_URL}trilha-ingles-notion.zip`, download: true }],
+      },
+    ],
+  },
   {
     key: "atividades",
     title: "Atividades e exercícios",
@@ -211,9 +226,15 @@ export function MaterialsView() {
                 <p className="muted">{m.text}</p>
                 <div className="chips">
                   {m.links.map((l) => (
-                    <a key={l.href} className="chip strong" href={l.href} target="_blank" rel="noreferrer">
-                      {l.label} ↗
-                    </a>
+                    l.download ? (
+                      <a key={l.href} className="chip strong" href={l.href} download>
+                        {l.label} ↓
+                      </a>
+                    ) : (
+                      <a key={l.href} className="chip strong" href={l.href} target="_blank" rel="noreferrer">
+                        {l.label} ↗
+                      </a>
+                    )
                   ))}
                 </div>
               </article>
@@ -227,6 +248,12 @@ export function MaterialsView() {
 
 function SectionIcon({ name }: { name: Section["icon"] }) {
   const paths: Record<Section["icon"], JSX.Element> = {
+    notion: (
+      <>
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M9 8v8M9 8l6 8M15 8v8" />
+      </>
+    ),
     pencil: <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />,
     ear: <path d="M8 9a4 4 0 1 1 8 0c0 3-3 4-3 7a3 3 0 0 1-6 0M10 9a2 2 0 1 1 4 0" />,
     cards: (
