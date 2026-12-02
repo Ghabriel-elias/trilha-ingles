@@ -4,7 +4,6 @@ import { formatMinutes, lessonById } from "../lib/courses";
 import { formatDate, formatLong, weekdayShort } from "../lib/dates";
 import type { PlanDay } from "../types";
 import { LessonRow } from "./TodayView";
-import { TaskList } from "./TaskList";
 
 const MONTH_GOALS = [
   "Base: sons, palavras do dia a dia e as primeiras frases.",
@@ -19,10 +18,9 @@ interface Props {
   progress: Progress;
   plan: PlanDay[];
   onOpen: (id: string) => void;
-  onToggleTask: (date: string, taskId: string) => void;
 }
 
-export function PlanView({ progress, plan, onOpen, onToggleTask }: Props) {
+export function PlanView({ progress, plan, onOpen }: Props) {
   const today = plan[progress.todayIndex];
   const [month, setMonth] = useState(today.month);
   const [openDay, setOpenDay] = useState<number>(today.index);
@@ -101,7 +99,6 @@ export function PlanView({ progress, plan, onOpen, onToggleTask }: Props) {
               ))}
             </ul>
           )}
-          <TaskList day={detail} progress={progress} onToggle={onToggleTask} />
         </div>
       )}
     </div>

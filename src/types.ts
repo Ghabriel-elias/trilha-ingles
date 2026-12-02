@@ -23,12 +23,6 @@ export interface TrailLesson extends Lesson {
   track: "trail" | "listening";
 }
 
-export interface Task {
-  id: string;
-  text: string;
-  link?: { label: string; href: string };
-}
-
 export interface PlanDay {
   index: number;
   date: string;
@@ -38,7 +32,6 @@ export interface PlanDay {
   isReview: boolean;
   lessons: string[];
   listening: string[];
-  tasks: Task[];
 }
 
 export interface Profile {

@@ -1,69 +1,232 @@
-const MATERIALS = [
+interface Item {
+  title: string;
+  who: string;
+  text: string;
+  when: string;
+  links: { label: string; href: string }[];
+}
+
+interface Section {
+  key: string;
+  title: string;
+  text: string;
+  icon: "pencil" | "ear" | "cards" | "chat" | "badge" | "gauge";
+  items: Item[];
+}
+
+const SECTIONS: Section[] = [
   {
-    title: "Exercícios de gramática por nível",
-    who: "British Council · LearnEnglish",
-    text: "Explicação, exercícios e fichas em PDF. Use aos sábados, no nível em que você estiver.",
-    links: [
-      { label: "A1–A2", href: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar" },
-      { label: "B1–B2", href: "https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar" },
-      { label: "Escuta", href: "https://learnenglish.britishcouncil.org/skills/listening" },
+    key: "atividades",
+    title: "Atividades e exercícios",
+    text: "Para praticar o que você viu nas aulas, com correção na hora.",
+    icon: "pencil",
+    items: [
+      {
+        title: "Gramática A1–A2",
+        who: "British Council",
+        text: "Explicação curta, exercícios interativos e fichas em PDF para imprimir.",
+        when: "meses 1 a 4",
+        links: [{ label: "Abrir exercícios", href: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar" }],
+      },
+      {
+        title: "Gramática B1–B2",
+        who: "British Council",
+        text: "Os mesmos tipos de exercício, nos tópicos de intermediário.",
+        when: "meses 5 e 6",
+        links: [{ label: "Abrir exercícios", href: "https://learnenglish.britishcouncil.org/grammar/b1-b2-grammar" }],
+      },
+      {
+        title: "Leitura e escrita",
+        who: "British Council",
+        text: "Textos curtos por nível com perguntas de compreensão e modelos de escrita.",
+        when: "a partir do mês 3",
+        links: [
+          { label: "Leitura", href: "https://learnenglish.britishcouncil.org/skills/reading" },
+          { label: "Escrita", href: "https://learnenglish.britishcouncil.org/skills/writing" },
+        ],
+      },
     ],
   },
   {
-    title: "Transcrições do 6 Minute English",
-    who: "BBC Learning English",
-    text: "Cada episódio tem o texto completo e o vocabulário. Leia junto enquanto escuta.",
-    links: [{ label: "Abrir episódios", href: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" }],
-  },
-  {
-    title: "Curso extra com certificado",
-    who: "Kultivi",
-    text: "Curso de inglês completo com exercícios e certificado grátis, para reforçar o que você viu.",
-    links: [{ label: "Abrir Kultivi", href: "https://kultivi.com/idiomas/ingles" }],
-  },
-  {
-    title: "Flashcards de vocabulário",
-    who: "Anki ou Quizlet",
-    text: "Coloque ali as 5 palavras que você anota por dia e revise alguns minutos todo dia.",
-    links: [
-      { label: "Anki", href: "https://apps.ankiweb.net" },
-      { label: "Quizlet", href: "https://quizlet.com" },
+    key: "escuta",
+    title: "Escuta",
+    text: "Treine o ouvido com áudio 100% em inglês e acompanhe pelo texto.",
+    icon: "ear",
+    items: [
+      {
+        title: "6 Minute English com transcrição",
+        who: "BBC Learning English",
+        text: "Cada episódio tem o texto completo e o vocabulário. É a escuta diária do plano.",
+        when: "a partir do mês 4",
+        links: [{ label: "Abrir episódios", href: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" }],
+      },
+      {
+        title: "Escuta por nível",
+        who: "British Council",
+        text: "Áudios curtos de situações do dia a dia com exercícios de compreensão.",
+        when: "a partir do mês 2",
+        links: [{ label: "Abrir áudios", href: "https://learnenglish.britishcouncil.org/skills/listening" }],
+      },
     ],
   },
   {
-    title: "Conversa com estrangeiros",
-    who: "Tandem e HelloTalk",
-    text: "Troca de idiomas grátis: você ajuda com português e pratica inglês. Começa no mês 5.",
-    links: [
-      { label: "Tandem", href: "https://www.tandem.net" },
-      { label: "HelloTalk", href: "https://www.hellotalk.com" },
+    key: "vocabulario",
+    title: "Vocabulário",
+    text: "Revise as palavras novas um pouco todo dia para não esquecer.",
+    icon: "cards",
+    items: [
+      {
+        title: "Flashcards com repetição espaçada",
+        who: "Anki",
+        text: "O app mostra cada palavra no momento certo de revisar. Grátis no computador e no Android.",
+        when: "todo dia",
+        links: [{ label: "Baixar Anki", href: "https://apps.ankiweb.net" }],
+      },
+      {
+        title: "Flashcards prontos",
+        who: "Quizlet",
+        text: "Milhares de listas prontas de vocabulário. Bom para revisar pelo celular.",
+        when: "todo dia",
+        links: [{ label: "Abrir Quizlet", href: "https://quizlet.com" }],
+      },
     ],
   },
   {
+    key: "conversacao",
+    title: "Conversação",
+    text: "Falar é o que destrava a fluência. Comece com IA e depois com pessoas.",
+    icon: "chat",
+    items: [
+      {
+        title: "Conversa com IA no modo de voz",
+        who: "Claude ou ChatGPT",
+        text: "Peça: “converse comigo em inglês, no nível básico, e corrija meus erros”.",
+        when: "a partir do mês 3",
+        links: [
+          { label: "Claude", href: "https://claude.ai" },
+          { label: "ChatGPT", href: "https://chatgpt.com" },
+        ],
+      },
+      {
+        title: "Troca de idiomas",
+        who: "Tandem e HelloTalk",
+        text: "Você ajuda estrangeiros com português e pratica inglês com eles. Grátis.",
+        when: "a partir do mês 5",
+        links: [
+          { label: "Tandem", href: "https://www.tandem.net" },
+          { label: "HelloTalk", href: "https://www.hellotalk.com" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "certificado",
+    title: "Cursos com certificado",
+    text: "Para reforçar a base e ter um certificado para colocar no currículo.",
+    icon: "badge",
+    items: [
+      {
+        title: "Inglês completo",
+        who: "Kultivi",
+        text: "Curso gratuito em português, do zero, com exercícios e certificado grátis.",
+        when: "reforço opcional",
+        links: [{ label: "Abrir Kultivi", href: "https://kultivi.com/idiomas/ingles" }],
+      },
+      {
+        title: "Bolsas de inglês com aula ao vivo",
+        who: "Santander Open Academy",
+        text: "Abre bolsas várias vezes por ano, com tutor ao vivo e certificado. Não precisa ser cliente.",
+        when: "fique de olho",
+        links: [{ label: "Ver bolsas abertas", href: "https://www.santanderopenacademy.com" }],
+      },
+    ],
+  },
+  {
+    key: "nivel",
     title: "Teste de nível",
-    who: "EF SET",
-    text: "Teste gratuito para medir seu nível. O plano marca no dia 91 e no último dia.",
-    links: [{ label: "Fazer o teste", href: "https://www.efset.org/pt/" }],
+    text: "Meça sua evolução e saiba o seu nível real (A1 a C2).",
+    icon: "gauge",
+    items: [
+      {
+        title: "Teste de inglês grátis",
+        who: "EF SET",
+        text: "Teste online de 50 minutos com resultado na hora. Faça no fim do mês 3 e no fim do mês 6.",
+        when: "meses 3 e 6",
+        links: [{ label: "Fazer o teste", href: "https://www.efset.org/pt/" }],
+      },
+    ],
   },
 ];
 
 export function MaterialsView() {
   return (
     <div className="materials">
-      {MATERIALS.map((m) => (
-        <article key={m.title} className="card material">
-          <p className="eyebrow">{m.who}</p>
-          <h2>{m.title}</h2>
-          <p className="muted">{m.text}</p>
-          <div className="chips">
-            {m.links.map((l) => (
-              <a key={l.href} className="chip" href={l.href} target="_blank" rel="noreferrer">
-                {l.label} ↗
-              </a>
+      <nav className="mat-nav" aria-label="Categorias">
+        {SECTIONS.map((s) => (
+          <a key={s.key} href={`#${s.key}`} className="chip">
+            <SectionIcon name={s.icon} />
+            {s.title}
+          </a>
+        ))}
+      </nav>
+      {SECTIONS.map((s) => (
+        <section key={s.key} id={s.key} className="mat-section">
+          <header className="mat-head">
+            <span className="mat-icon">
+              <SectionIcon name={s.icon} />
+            </span>
+            <div>
+              <h2>{s.title}</h2>
+              <p className="muted">{s.text}</p>
+            </div>
+          </header>
+          <div className="mat-grid">
+            {s.items.map((m) => (
+              <article key={m.title} className="card material">
+                <div className="mat-top">
+                  <p className="eyebrow">{m.who}</p>
+                  <span className="when mono">{m.when}</span>
+                </div>
+                <h3>{m.title}</h3>
+                <p className="muted">{m.text}</p>
+                <div className="chips">
+                  {m.links.map((l) => (
+                    <a key={l.href} className="chip strong" href={l.href} target="_blank" rel="noreferrer">
+                      {l.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
-        </article>
+        </section>
       ))}
     </div>
+  );
+}
+
+function SectionIcon({ name }: { name: Section["icon"] }) {
+  const paths: Record<Section["icon"], JSX.Element> = {
+    pencil: <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />,
+    ear: <path d="M8 9a4 4 0 1 1 8 0c0 3-3 4-3 7a3 3 0 0 1-6 0M10 9a2 2 0 1 1 4 0" />,
+    cards: (
+      <>
+        <rect x="3" y="7" width="13" height="13" rx="2" />
+        <path d="M8 4h11a2 2 0 0 1 2 2v11" />
+      </>
+    ),
+    chat: <path d="M4 5h16v11H9l-5 4V5zM8 10h8M8 13h5" />,
+    badge: (
+      <>
+        <circle cx="12" cy="9" r="5" />
+        <path d="M9 13.5L8 21l4-2 4 2-1-7.5" />
+      </>
+    ),
+    gauge: <path d="M4 16a8 8 0 1 1 16 0M12 16l4-5M8 20h8" />,
+  };
+  return (
+    <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
+      {paths[name]}
+    </svg>
   );
 }

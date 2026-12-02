@@ -302,14 +302,6 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 .icon { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .icon.fill { fill: currentColor; stroke: none; }
 
-/* Tasks */
-.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.tasks li { display: grid; gap: 4px; }
-.tasks label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; font-size: 0.9rem; }
-.tasks input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
-.tasks li.on span { color: var(--muted); text-decoration: line-through; }
-.task-link { margin-left: 32px; font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none; font-family: var(--mono); }
-.task-link:hover { text-decoration: underline; }
 
 /* Trail */
 .trail { display: grid; gap: 12px; }
@@ -391,9 +383,39 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 .day-detail h2 { font-size: 1.2rem; }
 
 /* Materials */
-.materials { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-.material h2 { font-size: 1.12rem; }
+.materials { display: grid; gap: 28px; }
+.mat-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.mat-nav .chip { display: inline-flex; align-items: center; gap: 6px; }
+.mat-nav .icon { width: 15px; height: 15px; color: var(--accent); }
+.mat-section { display: grid; gap: 14px; scroll-margin-top: 150px; }
+.mat-head { display: flex; align-items: center; gap: 14px; }
+.mat-head h2 { font-size: 1.35rem; }
+.mat-head p { margin: 2px 0 0; }
+.mat-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.mat-icon .icon { width: 22px; height: 22px; }
+.mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.material h3 { margin: 0; font-family: var(--display); font-size: 1.1rem; }
 .material p { margin: 0; }
+.mat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.when {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.chip.strong { color: var(--accent); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {

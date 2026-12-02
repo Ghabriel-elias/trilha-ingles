@@ -3,7 +3,6 @@ import { courseByKey, formatMinutes, lessonById, trail } from "../lib/courses";
 import { formatLong } from "../lib/dates";
 import type { PlanDay, TrailLesson } from "../types";
 import { Player } from "./Player";
-import { TaskList } from "./TaskList";
 
 interface Props {
   progress: Progress;
@@ -13,10 +12,9 @@ interface Props {
   autoplay: boolean;
   onComplete: (id: string, auto: boolean) => void;
   onOpen: (id: string) => void;
-  onToggleTask: (date: string, taskId: string) => void;
 }
 
-export function TodayView({ progress, plan, selected, current, autoplay, onComplete, onOpen, onToggleTask }: Props) {
+export function TodayView({ progress, plan, selected, current, autoplay, onComplete, onOpen }: Props) {
   const { isDone, isUnlocked, todayIndex } = progress;
   const day = plan[todayIndex];
   const course = courseByKey.get(selected.courseKey)!;
@@ -104,11 +102,6 @@ export function TodayView({ progress, plan, selected, current, autoplay, onCompl
               ))}
             </ul>
           )}
-        </div>
-
-        <div className="card">
-          <p className="eyebrow">Tarefas do dia</p>
-          <TaskList day={day} progress={progress} onToggle={onToggleTask} />
         </div>
       </aside>
     </div>

@@ -90,12 +90,6 @@ export default function App() {
       setSelectedId(next.id);
     }
   };
-  const toggleTask = (date: string, taskId: string) =>
-    update((p) => {
-      const list = p.tasks[date] ?? [];
-      const next = list.includes(taskId) ? list.filter((t) => t !== taskId) : [...list, taskId];
-      return { ...p, tasks: { ...p.tasks, [date]: next } };
-    });
 
   const doneCount = trail.filter((l) => isDone(l.id)).length;
   const pct = Math.round((doneCount / trail.length) * 100);
@@ -173,11 +167,10 @@ export default function App() {
             autoplay={autoplay}
             onComplete={complete}
             onOpen={open}
-            onToggleTask={toggleTask}
           />
         )}
         {tab === "trilha" && <TrailView progress={progress} selectedId={selected.id} onOpen={open} />}
-        {tab === "plano" && <PlanView progress={progress} plan={plan} onOpen={open} onToggleTask={toggleTask} />}
+        {tab === "plano" && <PlanView progress={progress} plan={plan} onOpen={open} />}
         {tab === "materiais" && <MaterialsView />}
       </main>
 
