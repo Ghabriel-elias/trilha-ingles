@@ -3,61 +3,60 @@ import { loadYouTube, type YTPlayer } from "../lib/youtube";
 
 interface Props {
   videoId: string;
-  onProgress: (pct: number) => void;
+  autoplay: boolean;
   onEnded: () => void;
 }
 
-export function Player({ videoId, onProgress, onEnded }: Props) {
+export function Player({ videoId, autoplay, onEnded }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<YTPlayer | null>(null);
   const ready = useRef(false);
-  const handlers = useRef({ onProgress, onEnded });
-  handlers.current = { onProgress, onEnded };
-  const currentId = useRef(videoId);
-  currentId.current = videoId;
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
+  const latest = useRef({ videoId, autoplay });
+  latest.current = { videoId, autoplay };
 
   useEffect(() => {
     let cancelled = false;
+    const initialId = latest.current.videoId;
     loadYouTube().then((YT) => {
       if (cancelled || !host.current) return;
       const mount = document.createElement("div");
       host.current.appendChild(mount);
       player.current = new YT.Player(mount, {
-        videoId,
+        videoId: initialId,
         width: "100%",
         height: "100%",
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, cc_lang_pref: "pt" },
         events: {
           onReady: () => {
             ready.current = true;
-            if (currentId.current !== videoId) player.current?.cueVideoById(currentId.current);
+            const { videoId: id, autoplay: auto } = latest.current;
+            if (id !== initialId) {
+              if (auto) player.current?.loadVideoById(id);
+              else player.current?.cueVideoById(id);
+            }
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED) handlers.current.onEnded();
+            if (e.data === YT.PlayerState.ENDED) onEndedRef.current();
           },
         },
       });
     });
-    const timer = window.setInterval(() => {
-      const p = player.current;
-      if (!ready.current || !p) return;
-      const d = p.getDuration();
-      if (d > 0) handlers.current.onProgress(Math.min(1, p.getCurrentTime() / d));
-    }, 2000);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
       player.current?.destroy();
       player.current = null;
       ready.current = false;
     };
-    // the player is created once; video changes are handled below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (ready.current && player.current) player.current.cueVideoById(videoId);
-  }, [videoId]);
+    const p = player.current;
+    if (!ready.current || !p) return;
+    if (autoplay) p.loadVideoById(videoId);
+    else p.cueVideoById(videoId);
+  }, [videoId, autoplay]);
 
   return <div className="player" ref={host} />;
 }

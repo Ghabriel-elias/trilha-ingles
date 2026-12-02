@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Progress } from "../App";
 import { courseByKey, formatMinutes, lessonById, trail } from "../lib/courses";
 import { formatLong } from "../lib/dates";
@@ -6,28 +5,23 @@ import type { PlanDay, TrailLesson } from "../types";
 import { Player } from "./Player";
 import { TaskList } from "./TaskList";
 
-const UNLOCK_AT = 0.9;
-
 interface Props {
   progress: Progress;
   plan: PlanDay[];
   selected: TrailLesson;
   current: TrailLesson;
-  onComplete: (id: string) => void;
-  onWatched: (id: string, pct: number) => void;
+  autoplay: boolean;
+  onComplete: (id: string, auto: boolean) => void;
   onOpen: (id: string) => void;
   onToggleTask: (date: string, taskId: string) => void;
 }
 
-export function TodayView({ progress, plan, selected, current, onComplete, onWatched, onOpen, onToggleTask }: Props) {
-  const { isDone, isUnlocked, watched, todayIndex } = progress;
-  const [confirmSkip, setConfirmSkip] = useState(false);
+export function TodayView({ progress, plan, selected, current, autoplay, onComplete, onOpen, onToggleTask }: Props) {
+  const { isDone, isUnlocked, todayIndex } = progress;
   const day = plan[todayIndex];
   const course = courseByKey.get(selected.courseKey)!;
   const unlocked = isUnlocked(selected);
   const done = isDone(selected.id);
-  const seen = watched(selected.id);
-  const canFinish = seen >= UNLOCK_AT;
 
   const plannedBeforeToday = plan.slice(0, todayIndex).flatMap((d) => d.lessons);
   const plannedUntilToday = [...plannedBeforeToday, ...day.lessons];
@@ -37,16 +31,17 @@ export function TodayView({ progress, plan, selected, current, onComplete, onWat
   const ahead = doneCount - plannedUntilToday.length;
 
   const todayLessons = [...day.lessons, ...day.listening].map((id) => lessonById.get(id)!);
+  const position = selected.index - courseStart(selected) + 1;
 
   return (
     <div className="today">
       <section className="stage">
-        {unlocked ? (
+        {unlocked || done ? (
           <Player
             key={progress.profile.name}
             videoId={selected.id}
-            onProgress={(p) => onWatched(selected.id, p)}
-            onEnded={() => !done && onComplete(selected.id)}
+            autoplay={autoplay}
+            onEnded={() => !done && onComplete(selected.id, true)}
           />
         ) : (
           <div className="player locked-player">
@@ -58,63 +53,31 @@ export function TodayView({ progress, plan, selected, current, onComplete, onWat
           </div>
         )}
 
-        <div className="lesson-head">
-          <p className={`level-tag lv-${course.color}`}>
-            {course.level} · {course.teacher}
-          </p>
-          <h1>{selected.title}</h1>
-          <p className="muted">
-            {course.name} · aula {selected.index - trailStart(selected) + 1} de {course.lessons.length} ·{" "}
-            {formatMinutes(selected.seconds)}
-          </p>
-        </div>
-
-        {unlocked && (
-          <div className="lesson-actions">
-            {done ? (
+        <div className="lesson-bar">
+          <div className="lesson-head">
+            <p className={`level-tag lv-${course.color}`}>
+              <span className="pill">{course.level}</span> {course.teacher} · {course.name}
+            </p>
+            <h1>{selected.title}</h1>
+            <p className="muted mono small">
+              aula {String(position).padStart(2, "0")}/{String(course.lessons.length).padStart(2, "0")} ·{" "}
+              {formatMinutes(selected.seconds)}
+            </p>
+          </div>
+          {(unlocked || done) &&
+            (done ? (
               <p className="done-note">
-                <CheckIcon /> Aula concluída
+                <CheckIcon /> Concluída
               </p>
             ) : (
-              <>
-                <div className="watch">
-                  <div className="bar thin">
-                    <span style={{ width: `${Math.round(seen * 100)}%` }} />
-                  </div>
-                  <p className="muted small">
-                    {canFinish
-                      ? "Pronto. Conclua para liberar a próxima."
-                      : `Assista até o fim para liberar a próxima (${Math.round(seen * 100)}% visto).`}
-                  </p>
-                </div>
-                <button className="btn primary" disabled={!canFinish} onClick={() => onComplete(selected.id)}>
-                  Concluir aula
-                </button>
-              </>
-            )}
-            {!done &&
-              (confirmSkip ? (
-                <div className="confirm">
-                  <span>Marcar como concluída sem assistir?</span>
-                  <button
-                    className="btn small primary"
-                    onClick={() => {
-                      setConfirmSkip(false);
-                      onComplete(selected.id);
-                    }}
-                  >
-                    Sim, já sei
-                  </button>
-                  <button className="btn small ghost" onClick={() => setConfirmSkip(false)}>
-                    Voltar
-                  </button>
-                </div>
-              ) : (
-                <button className="link" onClick={() => setConfirmSkip(true)}>
-                  Já sei este conteúdo
-                </button>
-              ))}
-          </div>
+              <button className="btn primary big" onClick={() => onComplete(selected.id, false)}>
+                Concluir aula
+                <ArrowIcon />
+              </button>
+            ))}
+        </div>
+        {!done && unlocked && (
+          <p className="hint muted small">Quando o vídeo terminar, a aula é concluída e a próxima começa sozinha.</p>
         )}
       </section>
 
@@ -152,10 +115,9 @@ export function TodayView({ progress, plan, selected, current, onComplete, onWat
   );
 }
 
-const trailStart = (l: TrailLesson) => {
+const courseStart = (l: TrailLesson) => {
   const c = courseByKey.get(l.courseKey)!;
-  const first = lessonById.get(c.lessons[0].id)!;
-  return first.index;
+  return lessonById.get(c.lessons[0].id)!.index;
 };
 
 export function LessonRow({
@@ -191,16 +153,21 @@ export function LessonRow({
 export const LockIcon = () => (
   <svg viewBox="0 0 24 24" className="icon" aria-label="Bloqueada">
     <rect x="5" y="11" width="14" height="10" rx="2" />
-    <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
 export const CheckIcon = () => (
   <svg viewBox="0 0 24 24" className="icon" aria-label="Concluída">
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" />
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
 export const PlayIcon = () => (
   <svg viewBox="0 0 24 24" className="icon fill" aria-label="Disponível">
     <path d="M8 5.5v13l11-6.5z" />
+  </svg>
+);
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );

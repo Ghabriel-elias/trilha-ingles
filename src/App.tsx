@@ -7,7 +7,7 @@ import { MaterialsView } from "./components/MaterialsView";
 import { lessonById, listening, trail } from "./lib/courses";
 import { daysBetween, todayKey } from "./lib/dates";
 import { buildPlan, PLAN_DAYS } from "./lib/plan";
-import { loadStore, newProfile, saveStore, type Store } from "./lib/storage";
+import { loadStore, loadTheme, newProfile, saveStore, saveTheme, type Store, type Theme } from "./lib/storage";
 import type { Profile, TrailLesson } from "./types";
 
 type Tab = "hoje" | "trilha" | "plano" | "materiais";
@@ -25,16 +25,23 @@ export interface Progress {
   todayIndex: number;
   isDone: (id: string) => boolean;
   isUnlocked: (l: TrailLesson) => boolean;
-  watched: (id: string) => number;
 }
+
+const systemDark = () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
 
 export default function App() {
   const [store, setStore] = useState<Store>(loadStore);
+  const [theme, setTheme] = useState<Theme>(() => loadTheme() ?? (systemDark() ? "dark" : "light"));
   const [switching, setSwitching] = useState(false);
   const [tab, setTab] = useState<Tab>("hoje");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [autoplay, setAutoplay] = useState(false);
 
   useEffect(() => saveStore(store), [store]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#070b12" : "#f4f7fb");
+  }, [theme]);
 
   const profile = store.active ? store.profiles[store.active] : null;
   const plan = useMemo(() => (profile ? buildPlan(profile.start) : []), [profile?.start]);
@@ -42,6 +49,13 @@ export default function App() {
 
   const update = (fn: (p: Profile) => Profile) =>
     setStore((s) => (s.active ? { ...s, profiles: { ...s.profiles, [s.active]: fn(s.profiles[s.active]) } } : s));
+
+  const toggleTheme = () =>
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      saveTheme(next);
+      return next;
+    });
 
   if (!profile) {
     const names = Object.keys(store.profiles);
@@ -60,13 +74,7 @@ export default function App() {
     if (l.track === "listening" && daysBetween(profile.start, todayKey()) < LISTENING_OPENS_AT) return false;
     return l.index === 0 || isDone(list[l.index - 1].id);
   };
-  const progress: Progress = {
-    profile,
-    todayIndex,
-    isDone,
-    isUnlocked,
-    watched: (id) => profile.watched[id] ?? 0,
-  };
+  const progress: Progress = { profile, todayIndex, isDone, isUnlocked };
 
   const current = trail.find((l) => !isDone(l.id)) ?? trail[trail.length - 1];
   const selected = (selectedId && lessonById.get(selectedId)) || current;
@@ -77,11 +85,10 @@ export default function App() {
     if (!l) return;
     const list = l.track === "trail" ? trail : listening;
     const next = list[l.index + 1];
-    setSelectedId(next && l.track === "trail" ? next.id : null);
-  };
-  const setWatched = (id: string, pct: number) => {
-    if (pct <= (profile.watched[id] ?? 0) + 0.01) return;
-    update((p) => ({ ...p, watched: { ...p.watched, [id]: pct } }));
+    if (next) {
+      setAutoplay(true);
+      setSelectedId(next.id);
+    }
   };
   const toggleTask = (date: string, taskId: string) =>
     update((p) => {
@@ -95,9 +102,17 @@ export default function App() {
   const day = plan[todayIndex];
 
   const open = (id: string) => {
+    setAutoplay(false);
     setSelectedId(id);
     setTab("hoje");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const switchProfile = (s: Store) => {
+    setStore(s);
+    setSelectedId(null);
+    setAutoplay(false);
+    setSwitching(false);
   };
 
   return (
@@ -105,16 +120,22 @@ export default function App() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <div className="brand">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <rect width="64" height="64" rx="16" />
-              <path d="M14 44 L28 28 L38 36 L50 20" />
-            </svg>
-            <span>Trilha de Inglês</span>
+            <span className="logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 17l5-6 4 3 7-8" />
+              </svg>
+            </span>
+            <span>
+              Trilha<span className="brand-dim">.en</span>
+            </span>
           </div>
           <div className="who">
             <span className="hello">
               Oi, <b>{profile.name}</b>
             </span>
+            <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}>
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+            </button>
             <button className="btn ghost small" onClick={() => setSwitching(true)}>
               Trocar
             </button>
@@ -122,17 +143,15 @@ export default function App() {
         </div>
         <div className="wrap stats">
           <div className="stat-main">
-            <div className="bar" aria-label={`${pct}% da trilha concluída`}>
-              <span style={{ width: `${pct}%` }} />
+            <div className="bar glow" aria-label={`${pct}% da trilha concluída`}>
+              <span style={{ width: `${Math.max(pct, 1)}%` }} />
             </div>
-            <p>
-              <b className="mono">{doneCount}</b> de <span className="mono">{trail.length}</span> aulas ·{" "}
-              <b className="mono">{pct}%</b>
+            <p className="mono">
+              <b>{doneCount}</b>/{trail.length} aulas · <b>{pct}%</b>
             </p>
           </div>
-          <p className="stat-day">
-            Dia <b className="mono">{todayIndex + 1}</b>/<span className="mono">{PLAN_DAYS}</span> · Semana{" "}
-            <b className="mono">{day.week}</b> · Mês <b className="mono">{day.month}</b>
+          <p className="stat-day mono">
+            dia <b>{todayIndex + 1}</b>/{PLAN_DAYS} · semana <b>{day.week}</b> · mês <b>{day.month}</b>
           </p>
         </div>
         <nav className="wrap tabs" aria-label="Seções">
@@ -151,8 +170,8 @@ export default function App() {
             plan={plan}
             selected={selected}
             current={current}
+            autoplay={autoplay}
             onComplete={complete}
-            onWatched={setWatched}
             onOpen={open}
             onToggleTask={toggleTask}
           />
@@ -162,27 +181,31 @@ export default function App() {
         {tab === "materiais" && <MaterialsView />}
       </main>
 
-      <footer className="wrap footer">
-        Aulas gratuitas de ABC Fluent, Professor Kenny, Inglês Unlocked e BBC Learning English no YouTube. Progresso salvo
-        neste navegador.
+      <footer className="wrap footer mono">
+        aulas gratuitas · ABC Fluent · Professor Kenny · Inglês Unlocked · BBC Learning English · progresso salvo neste
+        navegador
       </footer>
 
       {switching && (
         <NameModal
           existing={Object.keys(store.profiles)}
-          onPick={(n) => {
-            setStore((s) => ({ ...s, active: n }));
-            setSelectedId(null);
-            setSwitching(false);
-          }}
-          onCreate={(n) => {
-            setStore((s) => ({ active: n, profiles: { ...s.profiles, [n]: newProfile(n) } }));
-            setSelectedId(null);
-            setSwitching(false);
-          }}
+          onPick={(n) => switchProfile({ ...store, active: n })}
+          onCreate={(n) => switchProfile({ active: n, profiles: { ...store.profiles, [n]: newProfile(n) } })}
           onClose={() => setSwitching(false)}
         />
       )}
     </div>
   );
 }
+
+const SunIcon = () => (
+  <svg viewBox="0 0 24 24" className="icon">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
+const MoonIcon = () => (
+  <svg viewBox="0 0 24 24" className="icon">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+  </svg>
+);

@@ -35,4 +35,24 @@ export const newProfile = (name: string): Profile => ({
   tasks: {},
 });
 
+export type Theme = "light" | "dark";
+const THEME_KEY = "trilha-ingles:theme";
+
+export function loadTheme(): Theme | null {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === "light" || t === "dark" ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTheme(t: Theme) {
+  try {
+    localStorage.setItem(THEME_KEY, t);
+  } catch {
+    /* ignore */
+  }
+}
+
 export type { Store };
