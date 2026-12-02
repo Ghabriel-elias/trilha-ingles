@@ -340,6 +340,20 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 .module-progress .bar { width: 100%; }
 .module-progress .icon { width: 20px; height: 20px; color: var(--muted); }
 .module .lesson-list { padding: 8px 10px 12px; border-top: 1px solid var(--line); }
+.module-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  font-size: 0.9rem;
+}
+.module-action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.module-action .btn .icon { width: 15px; height: 15px; }
+.step .icon { width: 20px; height: 20px; }
 
 /* Plan */
 .plan { display: grid; gap: 16px; }

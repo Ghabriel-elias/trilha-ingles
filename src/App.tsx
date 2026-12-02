@@ -4,7 +4,7 @@ import { TodayView } from "./components/TodayView";
 import { TrailView } from "./components/TrailView";
 import { PlanView } from "./components/PlanView";
 import { MaterialsView } from "./components/MaterialsView";
-import { lessonById, listening, trail } from "./lib/courses";
+import { courseByKey, lessonById, listening, trail } from "./lib/courses";
 import { daysBetween, todayKey } from "./lib/dates";
 import { buildPlan, PLAN_DAYS } from "./lib/plan";
 import { loadStore, loadTheme, newProfile, saveStore, saveTheme, type Store, type Theme } from "./lib/storage";
@@ -91,6 +91,19 @@ export default function App() {
     }
   };
 
+  const completeModule = (courseKey: string) => {
+    const course = courseByKey.get(courseKey);
+    if (!course) return;
+    const now = Date.now();
+    update((p) => {
+      const done = { ...p.done };
+      for (const l of course.lessons) done[l.id] = done[l.id] ?? now;
+      return { ...p, done };
+    });
+    setAutoplay(false);
+    setSelectedId(null);
+  };
+
   const doneCount = trail.filter((l) => isDone(l.id)).length;
   const pct = Math.round((doneCount / trail.length) * 100);
   const day = plan[todayIndex];
@@ -169,7 +182,9 @@ export default function App() {
             onOpen={open}
           />
         )}
-        {tab === "trilha" && <TrailView progress={progress} selectedId={selected.id} onOpen={open} />}
+        {tab === "trilha" && (
+          <TrailView progress={progress} selectedId={selected.id} onOpen={open} onCompleteModule={completeModule} />
+        )}
         {tab === "plano" && <PlanView progress={progress} plan={plan} onOpen={open} />}
         {tab === "materiais" && <MaterialsView />}
       </main>
