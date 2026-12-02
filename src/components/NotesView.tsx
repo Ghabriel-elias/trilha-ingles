@@ -12,6 +12,14 @@ const fmt = (t: number) =>
 
 export function NotesView({ progress, onOpen }: Props) {
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   const notes = progress.profile.notes ?? {};
   const q = query.trim().toLowerCase();
 
@@ -50,23 +58,44 @@ export function NotesView({ progress, onOpen }: Props) {
 
       {total > 0 && groups.length === 0 && <p className="muted">Nada encontrado para “{query}”.</p>}
 
-      {groups.map(({ course, items }) => (
-        <section key={course.key} className="notes-group">
-          <p className="eyebrow">
-            {course.teacher} · {course.name} · {items.length} {items.length === 1 ? "aula" : "aulas"}
-          </p>
-          {items.map(({ lesson, n, note }) => (
-            <article key={lesson.id} className="card note-item">
-              <button className="note-lesson" onClick={() => onOpen(lesson.id)}>
-                <span className="mono muted small">aula {String(n).padStart(2, "0")}</span>
-                <span className="note-title">{lesson.title}</span>
-                <span className="mono muted small">{fmt(note!.updatedAt)}</span>
-              </button>
-              <p className="note-text">{note!.text}</p>
-            </article>
-          ))}
-        </section>
-      ))}
+      {groups.map(({ course, items }) => {
+        // One module only, or a search running: show it open. Otherwise modules start collapsed.
+        const isOpen = groups.length === 1 || Boolean(q) || open.has(course.key);
+        const last = Math.max(...items.map((it) => it.note!.updatedAt));
+        return (
+          <section key={course.key} className="module notes-module">
+            <button className="module-head" aria-expanded={isOpen} onClick={() => toggle(course.key)}>
+              <span className={`step lv-${course.color}`}>{items.length}</span>
+              <span className="module-info">
+                <span className={`level-tag lv-${course.color}`}>
+                  {course.level} · {course.teacher}
+                </span>
+                <span className="module-name">{course.name}</span>
+                <span className="muted small">
+                  {items.length} {items.length === 1 ? "aula anotada" : "aulas anotadas"} · última em {fmt(last)}
+                </span>
+              </span>
+              <svg viewBox="0 0 24 24" className={`icon chevron ${isOpen ? "up" : ""}`} aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {isOpen && (
+              <div className="notes-list">
+                {items.map(({ lesson, n, note }) => (
+                  <article key={lesson.id} className="note-item">
+                    <button className="note-lesson" onClick={() => onOpen(lesson.id)}>
+                      <span className="mono muted small">aula {String(n).padStart(2, "0")}</span>
+                      <span className="note-title">{lesson.title}</span>
+                      <span className="mono muted small">{fmt(note!.updatedAt)}</span>
+                    </button>
+                    <p className="note-text">{note!.text}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
