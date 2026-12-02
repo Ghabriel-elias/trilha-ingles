@@ -229,9 +229,8 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 .locked-player .icon { width: 42px; height: 42px; color: var(--accent); }
 .lesson-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
 .lesson-head { display: grid; gap: 6px; flex: 1 1 360px; min-width: 0; }
-.lesson-head h1 { font-size: clamp(1.25rem, 2.4vw, 1.7rem); }
+.lesson-head h1 { font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.35; }
 .lesson-head p { margin: 0; }
-.hint { margin: -6px 0 0; }
 .done-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ok); font-weight: 600; font-family: var(--mono); }
 .done-note .icon { width: 20px; height: 20px; }
 .side { display: grid; gap: 16px; min-width: 0; }

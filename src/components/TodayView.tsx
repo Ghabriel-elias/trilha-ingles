@@ -42,7 +42,6 @@ export function TodayView({
   const ahead = doneCount - plannedUntilToday.length;
 
   const todayLessons = [...day.lessons, ...day.listening].map((id) => lessonById.get(id)!);
-  const position = selected.index - courseStart(selected) + 1;
 
   return (
     <div className="today">
@@ -66,14 +65,7 @@ export function TodayView({
 
         <div className="lesson-bar">
           <div className="lesson-head">
-            <p className={`level-tag lv-${course.color}`}>
-              <span className="pill">{course.level}</span> {course.teacher} · {course.name}
-            </p>
             <h1>{selected.title}</h1>
-            <p className="muted mono small">
-              aula {String(position).padStart(2, "0")}/{String(course.lessons.length).padStart(2, "0")} ·{" "}
-              {formatMinutes(selected.seconds)}
-            </p>
           </div>
           {(unlocked || done) &&
             (done ? (
@@ -87,9 +79,6 @@ export function TodayView({
               </button>
             ))}
         </div>
-        {!done && unlocked && (
-          <p className="hint muted small">Quando o vídeo terminar, a aula é concluída e a próxima começa sozinha.</p>
-        )}
         {(unlocked || done) && (
           <NotesPanel key={selected.id} lesson={selected} note={note} onSave={onSaveNote} />
         )}
@@ -109,6 +98,10 @@ export function TodayView({
                   : "Aulas de hoje concluídas. Você está em dia!"}
           </p>
 
+          <p className={`level-tag lv-${course.color}`}>
+            <span className="pill">{course.level}</span> {course.teacher} · {course.name}
+          </p>
+
           {day.isReview ? (
             <p className="muted">Domingo é dia de revisão. Sem aula nova hoje.</p>
           ) : (
@@ -123,11 +116,6 @@ export function TodayView({
     </div>
   );
 }
-
-const courseStart = (l: TrailLesson) => {
-  const c = courseByKey.get(l.courseKey)!;
-  return lessonById.get(c.lessons[0].id)!.index;
-};
 
 export function LessonRow({
   lesson,
