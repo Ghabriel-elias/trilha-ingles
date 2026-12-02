@@ -566,7 +566,17 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
 /* Login + sync */
 .field { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .form-error { margin: 0; color: var(--late); font-weight: 600; font-size: 0.9rem; }
-.sync { color: var(--muted); }
-.sync-saved { color: var(--ok); }
-.sync-offline { color: var(--late); }
 .notes-card { gap: 10px; }
+
+/* Notes tab */
+.notes-view { display: grid; gap: 22px; }
+.notes-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: space-between; }
+.notes-head h2 { margin: 0 0 4px; }
+.notes-head p { margin: 0; }
+.notes-search { min-width: min(100%, 280px); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink); font: inherit; }
+.notes-group { display: grid; gap: 10px; }
+.note-item { gap: 8px; }
+.note-lesson { all: unset; cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.note-lesson:hover .note-title, .note-lesson:focus-visible .note-title { color: var(--accent); }
+.note-title { font-weight: 700; flex: 1 1 260px; }
+.note-text { margin: 0; white-space: pre-wrap; line-height: 1.55; }

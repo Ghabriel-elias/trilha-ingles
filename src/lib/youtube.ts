@@ -3,6 +3,7 @@ export interface YTPlayer {
   cueVideoById(id: string): void;
   getCurrentTime(): number;
   getDuration(): number;
+  getVideoData(): { video_id?: string };
   destroy(): void;
 }
 

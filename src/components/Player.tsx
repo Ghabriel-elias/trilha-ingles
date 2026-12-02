@@ -38,7 +38,12 @@ export function Player({ videoId, autoplay, onEnded }: Props) {
             }
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED) onEndedRef.current();
+            if (e.data !== YT.PlayerState.ENDED) return;
+            // YouTube sometimes reports ENDED while switching videos; only count a real finish of the current lesson.
+            const pl = player.current;
+            if (!pl || pl.getVideoData()?.video_id !== latest.current.videoId) return;
+            const duration = pl.getDuration();
+            if (duration > 0 && pl.getCurrentTime() >= duration - 5) onEndedRef.current();
           },
         },
       });

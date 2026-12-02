@@ -4,6 +4,7 @@ import { TodayView } from "./components/TodayView";
 import { TrailView } from "./components/TrailView";
 import { PlanView } from "./components/PlanView";
 import { MaterialsView } from "./components/MaterialsView";
+import { NotesView } from "./components/NotesView";
 import { courseByKey, lessonById, listening, trail } from "./lib/courses";
 import { daysBetween, todayKey } from "./lib/dates";
 import { buildPlan, PLAN_DAYS } from "./lib/plan";
@@ -22,16 +23,16 @@ import {
 import { mergeProfiles, normalizeName, passwordHash, pullAccount, pushAccount, syncEnabled } from "./lib/sync";
 import type { Profile, TrailLesson } from "./types";
 
-type Tab = "hoje" | "trilha" | "plano" | "materiais";
+type Tab = "hoje" | "trilha" | "plano" | "anotacoes" | "materiais";
 const TABS: { id: Tab; label: string }[] = [
   { id: "hoje", label: "Hoje" },
   { id: "trilha", label: "Trilha" },
   { id: "plano", label: "Plano de 6 meses" },
+  { id: "anotacoes", label: "Anotações" },
   { id: "materiais", label: "Materiais" },
 ];
 
 const LISTENING_OPENS_AT = 12 * 7;
-type SyncState = "local" | "saved" | "saving" | "offline";
 
 export interface Progress {
   profile: Profile;
@@ -54,7 +55,6 @@ export default function App() {
   const [autoplay, setAutoplay] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [sync, setSync] = useState<SyncState>(syncEnabled ? "saved" : "local");
   const dirty = useRef(false);
 
   useEffect(() => {
@@ -67,17 +67,15 @@ export default function App() {
     if (!profile || !session) return;
     saveCached(profile, session.passHash);
     if (!syncEnabled || !dirty.current) return;
-    setSync("saving");
     const t = window.setTimeout(async () => {
       try {
         const remote = await pullAccount(session.name);
         const merged = remote && remote.passHash === session.passHash ? mergeProfiles(profile, remote.data) : profile;
         await pushAccount(merged, session.passHash);
         dirty.current = false;
-        setSync("saved");
         if (merged !== profile) setProfile(merged);
       } catch {
-        setSync("offline");
+        // offline: stays saved on this device and retries on the next change
       }
     }, 1200);
     return () => window.clearTimeout(t);
@@ -90,10 +88,8 @@ export default function App() {
       const remote = await pullAccount(session.name);
       if (remote && remote.passHash === session.passHash) {
         setProfile((p) => (p ? mergeProfiles(p, remote.data) : remote.data));
-        if (!dirty.current) setSync("saved");
       }
     } catch {
-      setSync("offline");
     }
   }, [session]);
 
@@ -135,7 +131,6 @@ export default function App() {
           remote = await pullAccount(name);
         } catch {
           if (!local) throw new Error("Sem conexão com o servidor. Tente de novo em instantes.");
-          setSync("offline");
         }
         if (remote && remote.passHash !== passHash) {
           throw new Error("Senha errada para esse nome. Se for outra pessoa, use um nome diferente.");
@@ -222,13 +217,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const syncLabel: Record<SyncState, string> = {
-    local: "salvo neste aparelho",
-    saved: "salvo na nuvem",
-    saving: "salvando…",
-    offline: "sem conexão · salvo neste aparelho",
-  };
-
   return (
     <div className="app">
       <header className="topbar">
@@ -266,7 +254,6 @@ export default function App() {
           </div>
           <p className="stat-day mono">
             dia <b>{todayIndex + 1}</b>/{PLAN_DAYS} · semana <b>{day.week}</b> · mês <b>{day.month}</b>
-            <span className={`sync sync-${sync}`}> · {syncLabel[sync]}</span>
           </p>
         </div>
         <nav className="wrap tabs" aria-label="Seções">
@@ -296,6 +283,7 @@ export default function App() {
           <TrailView progress={progress} selectedId={selected.id} onOpen={open} onCompleteModule={completeModule} />
         )}
         {tab === "plano" && <PlanView progress={progress} plan={plan} onOpen={open} />}
+        {tab === "anotacoes" && <NotesView progress={progress} onOpen={open} />}
         {tab === "materiais" && <MaterialsView />}
       </main>
 

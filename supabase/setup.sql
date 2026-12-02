@@ -16,3 +16,6 @@ drop policy if exists "update progress" on public.progress;
 create policy "read progress" on public.progress for select to anon using (true);
 create policy "create progress" on public.progress for insert to anon with check (true);
 create policy "update progress" on public.progress for update to anon using (true) with check (true);
+
+-- Projects created without "Grant API access to new tables automatically" need this.
+grant select, insert, update on public.progress to anon;
