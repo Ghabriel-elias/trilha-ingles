@@ -34,10 +34,29 @@ export interface PlanDay {
   listening: string[];
 }
 
+export interface Note {
+  text: string;
+  updatedAt: number;
+  exportedAt?: number;
+}
+
+export interface VocabItem {
+  id: string;
+  word: string;
+  translation: string;
+  example: string;
+  lessonId: string;
+  createdAt: number;
+  exportedAt?: number;
+}
+
 export interface Profile {
   name: string;
   start: string;
   done: Record<string, number>;
   watched: Record<string, number>;
   tasks: Record<string, string[]>;
+  notes?: Record<string, Note>;
+  vocab?: VocabItem[];
+  notionUrl?: string;
 }

@@ -1,7 +1,8 @@
 import type { Progress } from "../App";
 import { courseByKey, formatMinutes, lessonById, trail } from "../lib/courses";
 import { formatLong } from "../lib/dates";
-import type { PlanDay, TrailLesson } from "../types";
+import type { Note, PlanDay, TrailLesson, VocabItem } from "../types";
+import { NotesPanel } from "./NotesPanel";
 import { Player } from "./Player";
 
 interface Props {
@@ -12,9 +13,27 @@ interface Props {
   autoplay: boolean;
   onComplete: (id: string, auto: boolean) => void;
   onOpen: (id: string) => void;
+  note?: Note;
+  vocab: VocabItem[];
+  onSaveNote: (lessonId: string, text: string) => void;
+  onAddWord: (item: Omit<VocabItem, "id" | "createdAt">) => void;
+  onRemoveWord: (id: string) => void;
 }
 
-export function TodayView({ progress, plan, selected, current, autoplay, onComplete, onOpen }: Props) {
+export function TodayView({
+  progress,
+  plan,
+  selected,
+  current,
+  autoplay,
+  onComplete,
+  onOpen,
+  note,
+  vocab,
+  onSaveNote,
+  onAddWord,
+  onRemoveWord,
+}: Props) {
   const { isDone, isUnlocked, todayIndex } = progress;
   const day = plan[todayIndex];
   const course = courseByKey.get(selected.courseKey)!;
@@ -76,6 +95,17 @@ export function TodayView({ progress, plan, selected, current, autoplay, onCompl
         </div>
         {!done && unlocked && (
           <p className="hint muted small">Quando o vídeo terminar, a aula é concluída e a próxima começa sozinha.</p>
+        )}
+        {(unlocked || done) && (
+          <NotesPanel
+            key={selected.id}
+            lesson={selected}
+            note={note}
+            vocab={vocab}
+            onSaveNote={onSaveNote}
+            onAddWord={onAddWord}
+            onRemoveWord={onRemoveWord}
+          />
         )}
       </section>
 

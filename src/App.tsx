@@ -4,17 +4,19 @@ import { TodayView } from "./components/TodayView";
 import { TrailView } from "./components/TrailView";
 import { PlanView } from "./components/PlanView";
 import { MaterialsView } from "./components/MaterialsView";
+import { NotesView } from "./components/NotesView";
 import { courseByKey, lessonById, listening, trail } from "./lib/courses";
 import { daysBetween, todayKey } from "./lib/dates";
 import { buildPlan, PLAN_DAYS } from "./lib/plan";
 import { loadStore, loadTheme, newProfile, saveStore, saveTheme, type Store, type Theme } from "./lib/storage";
-import type { Profile, TrailLesson } from "./types";
+import type { Profile, TrailLesson, VocabItem } from "./types";
 
-type Tab = "hoje" | "trilha" | "plano" | "materiais";
+type Tab = "hoje" | "trilha" | "plano" | "anotacoes" | "materiais";
 const TABS: { id: Tab; label: string }[] = [
   { id: "hoje", label: "Hoje" },
   { id: "trilha", label: "Trilha" },
   { id: "plano", label: "Plano de 6 meses" },
+  { id: "anotacoes", label: "Anotações" },
   { id: "materiais", label: "Materiais" },
 ];
 
@@ -104,6 +106,26 @@ export default function App() {
     setSelectedId(null);
   };
 
+  const saveNote = (lessonId: string, text: string) =>
+    update((p) => ({
+      ...p,
+      notes: { ...(p.notes ?? {}), [lessonId]: { ...(p.notes?.[lessonId] ?? {}), text, updatedAt: Date.now() } },
+    }));
+  const addWord = (item: Omit<VocabItem, "id" | "createdAt">) =>
+    update((p) => ({
+      ...p,
+      vocab: [...(p.vocab ?? []), { ...item, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, createdAt: Date.now() }],
+    }));
+  const removeWord = (id: string) => update((p) => ({ ...p, vocab: (p.vocab ?? []).filter((v) => v.id !== id) }));
+  const setNotionUrl = (url: string) => update((p) => ({ ...p, notionUrl: url }));
+  const markExported = (noteIds: string[], vocabIds: string[], at: number) =>
+    update((p) => {
+      const notes = { ...(p.notes ?? {}) };
+      for (const id of noteIds) if (notes[id]) notes[id] = { ...notes[id], exportedAt: at };
+      const vocab = (p.vocab ?? []).map((v) => (vocabIds.includes(v.id) ? { ...v, exportedAt: at } : v));
+      return { ...p, notes, vocab };
+    });
+
   const doneCount = trail.filter((l) => isDone(l.id)).length;
   const pct = Math.round((doneCount / trail.length) * 100);
   const day = plan[todayIndex];
@@ -140,6 +162,11 @@ export default function App() {
             <span className="hello">
               Oi, <b>{profile.name}</b>
             </span>
+            {profile.notionUrl && (
+              <a className="btn ghost small notion-btn" href={profile.notionUrl} target="_blank" rel="noreferrer">
+                Meu Notion ↗
+              </a>
+            )}
             <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}>
               {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -180,12 +207,26 @@ export default function App() {
             autoplay={autoplay}
             onComplete={complete}
             onOpen={open}
+            note={profile.notes?.[selected.id]}
+            vocab={profile.vocab ?? []}
+            onSaveNote={saveNote}
+            onAddWord={addWord}
+            onRemoveWord={removeWord}
           />
         )}
         {tab === "trilha" && (
           <TrailView progress={progress} selectedId={selected.id} onOpen={open} onCompleteModule={completeModule} />
         )}
         {tab === "plano" && <PlanView progress={progress} plan={plan} onOpen={open} />}
+        {tab === "anotacoes" && (
+          <NotesView
+            progress={progress}
+            onOpen={open}
+            onRemoveWord={removeWord}
+            onSetNotionUrl={setNotionUrl}
+            onMarkExported={markExported}
+          />
+        )}
         {tab === "materiais" && <MaterialsView />}
       </main>
 
