@@ -190,7 +190,7 @@ export default function App() {
       </main>
 
       <footer className="wrap footer mono">
-        aulas gratuitas · ABC Fluent · Professor Kenny · Inglês Unlocked · BBC Learning English · progresso salvo neste
+        aulas gratuitas · ABC Fluent · Inglês Unlocked · BBC Learning English · progresso salvo neste
         navegador
       </footer>
 

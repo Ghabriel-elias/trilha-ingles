@@ -6,11 +6,11 @@ import type { PlanDay } from "../types";
 import { LessonRow } from "./TodayView";
 
 const MONTH_GOALS = [
-  "Base: sons, palavras do dia a dia e as primeiras frases.",
-  "Gramática essencial: verbos, perguntas e respostas simples.",
-  "Nível A1 completo e começo das conversas com IA.",
-  "Nível A2 e escuta diária em inglês com a BBC.",
-  "Nível B1: falar sobre rotina, trabalho e opiniões.",
+  "Base com o ABC Fluent: sons, palavras do dia a dia e as primeiras frases.",
+  "Nível A1: apresentar-se, rotina, perguntas e respostas simples.",
+  "Fim do A1 e começo do A2. Hora de começar a conversar com IA.",
+  "Fim do A2, começo do B1 e escuta diária em inglês com a BBC.",
+  "Nível B1: falar sobre trabalho, viagens e dar opiniões.",
   "Nível B2 e teste de nível para medir a evolução.",
 ];
 

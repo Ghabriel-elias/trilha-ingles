@@ -123,10 +123,17 @@ const SECTIONS: Section[] = [
   },
   {
     key: "certificado",
-    title: "Cursos com certificado",
+    title: "Cursos extras e certificado",
     text: "Para reforçar a base e ter um certificado para colocar no currículo.",
     icon: "badge",
     items: [
+      {
+        title: "Inglês para Iniciantes (79 aulas)",
+        who: "Professor Kenny",
+        text: "Gramática base explicada em português. O dono não libera os vídeos fora do YouTube, então eles abrem lá.",
+        when: "reforço do A1",
+        links: [{ label: "Abrir no YouTube", href: "https://www.youtube.com/playlist?list=PL41dMNqXopt85RhRgFp_jdoI5Bz7DUG-c" }],
+      },
       {
         title: "Inglês completo",
         who: "Kultivi",
