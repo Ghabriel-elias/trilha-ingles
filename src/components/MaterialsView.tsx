@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 interface Item {
   title: string;
   who: string;
@@ -159,18 +161,29 @@ const SECTIONS: Section[] = [
 ];
 
 export function MaterialsView() {
+  const [filter, setFilter] = useState<string>("todos");
+  const visible = filter === "todos" ? SECTIONS : SECTIONS.filter((s) => s.key === filter);
+
   return (
     <div className="materials">
-      <nav className="mat-nav" aria-label="Categorias">
+      <div className="mat-nav" role="group" aria-label="Filtrar materiais por categoria">
+        <button className={`chip filter ${filter === "todos" ? "on" : ""}`} aria-pressed={filter === "todos"} onClick={() => setFilter("todos")}>
+          Todos
+        </button>
         {SECTIONS.map((s) => (
-          <a key={s.key} href={`#${s.key}`} className="chip">
+          <button
+            key={s.key}
+            className={`chip filter ${filter === s.key ? "on" : ""}`}
+            aria-pressed={filter === s.key}
+            onClick={() => setFilter(s.key)}
+          >
             <SectionIcon name={s.icon} />
             {s.title}
-          </a>
+          </button>
         ))}
-      </nav>
-      {SECTIONS.map((s) => (
-        <section key={s.key} id={s.key} className="mat-section">
+      </div>
+      {visible.map((s) => (
+        <section key={s.key} className="mat-section">
           <header className="mat-head">
             <span className="mat-icon">
               <SectionIcon name={s.icon} />

@@ -403,6 +403,13 @@ h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; mar
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .mat-icon .icon { width: 22px; height: 22px; }
+.chip.filter.on {
+  color: var(--accent-ink);
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 14px -4px var(--glow);
+}
+.chip.filter.on .icon { color: var(--accent-ink); }
 .mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .material h3 { margin: 0; font-family: var(--display); font-size: 1.1rem; }
 .material p { margin: 0; }
